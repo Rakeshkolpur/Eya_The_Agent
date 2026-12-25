@@ -1,0 +1,27 @@
+const {app,BrowserWindow}=require('electron');
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+app.disableHardwareAcceleration();
+app.whenReady().then(async()=>{
+ const w=new BrowserWindow({show:false,webPreferences:{backgroundThrottling:false,offscreen:true}});
+ const js=code=>w.webContents.executeJavaScript(code);
+ await w.loadURL('data:text/html,'+encodeURIComponent('<body><button id="b" onclick="window.hits++">Continue</button><div id="busy" aria-busy="true">Loading...</div></body>'));
+ await js(fs.readFileSync('eya-chrome-extension/injected.js','utf8').replace('export async function','async function')+';window.testAgent=eyaPageAgent;window.hits=0;true');
+ const id=await js("testAgent('observe',{}).then(s=>s.elements.find(e=>e.name==='Continue').id)");
+ const click=()=>js("testAgent('click',"+JSON.stringify({id,expectName:'Continue'})+")");
+ await js("b.disabled=true;setTimeout(()=>{b.disabled=false;busy.remove()},1500);true");
+ const t=Date.now();
+ const r=await click();
+ console.log('delayed button',r,Date.now()-t);
+ assert(r.ok&&Date.now()-t>=1400);
+ assert.equal(await js('hits'),1);
+ await js("setTimeout(()=>b.textContent='Other action',80);true");
+ const stale=await click();
+ console.log('renamed button',stale.reason);
+ assert(!stale.ok&&await js('hits')===1);
+ await js("b.textContent='Continue'; b.insertAdjacentHTML('afterend','<div style=\"position:fixed;inset:0;background:white\">Blocked</div>')");
+ const covered=await click();
+ console.log('covered button',covered.reason);
+ assert(!covered.ok&&await js('hits')===1);
+ console.log('PASS page readiness');
+}).then(()=>app.exit(0),e=>{console.error(e);app.exit(1)});

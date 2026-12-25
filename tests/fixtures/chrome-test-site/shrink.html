@@ -1,0 +1,48 @@
+<!doctype html><html><head><title>Shrink PDF online</title>
+<style>
+ body{font-family:system-ui,sans-serif;margin:2rem}
+ .drop{border:2px dashed #888;padding:2rem;max-width:30rem;text-align:center}
+ #cookie{background:#eee;padding:.6rem;max-width:30rem;margin-bottom:1rem}
+</style></head><body>
+<!-- A stand-in for a "compress PDF online" site: a cookie box, a hidden file input behind a "Select PDF file" label, a level choice, a Compress button
+     that only works once a file is in, a short "Processing" stage, then a Download link (a file the page makes itself) and the sizes it reached. -->
+<div id="cookie">We use cookies. <button id="no" onclick="this.parentNode.remove()">Only essential</button> <button onclick="this.parentNode.remove()">Accept all</button></div>
+<h1>Shrink PDF online</h1>
+<div class="drop">
+  <label for="f">Select PDF file</label>
+  <input id="f" type="file" accept=".pdf,application/pdf" hidden>
+  <p id="chosen"></p>
+</div>
+<p><label>Compression level
+  <select id="level" aria-label="Compression level"><option>Recommended</option><option>Extreme compression</option></select></label></p>
+<button id="go" disabled>Compress PDF</button>
+<p id="status"></p>
+<div id="result"></div>
+<script>
+ const input = document.getElementById('f'), go = document.getElementById('go'), status = document.getElementById('status'), result = document.getElementById('result');
+ input.addEventListener('change', () => {
+   const file = input.files[0];
+   if (!file) return;
+   document.getElementById('chosen').textContent = 'Selected: ' + file.name + ' (' + file.size + ' bytes)';
+   go.disabled = false;
+ });
+ go.addEventListener('click', () => {
+   const file = input.files[0];
+   if (!file) return;
+   const extreme = document.getElementById('level').value.indexOf('Extreme') === 0;
+   status.textContent = 'Processing…';
+   go.disabled = true;
+   setTimeout(async () => {
+     const keep = extreme ? 6000 : 20000;
+     const blob = new Blob([await file.slice(0, keep).arrayBuffer()], { type: 'application/pdf' });
+     status.textContent = '';
+     result.innerHTML = '<p>Done! Your file is now ' + blob.size + ' bytes (it was ' + file.size + ' bytes).</p>';
+     const a = document.createElement('a');
+     a.href = URL.createObjectURL(blob);
+     a.download = 'shrunk-' + file.name;
+     a.textContent = 'Download compressed PDF';
+     result.appendChild(a);
+   }, 1500);
+ });
+</script>
+</body></html>

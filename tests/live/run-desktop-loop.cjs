@@ -1,0 +1,13 @@
+const {spawnSync}=require('node:child_process');
+const fs=require('node:fs');
+const path=require('node:path');
+const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'eya-loop-'));
+const exe=path.join(dir,'DeskLab.exe');
+const built=spawnSync('powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File','tests/live/desktop-lab.ps1',exe],{stdio:'inherit',windowsHide:true});
+if(built.status!==0)throw Error('Fixture build failed');
+const profile=path.join(dir,'profile');
+fs.mkdirSync(profile);
+fs.writeFileSync(path.join(profile,'access.json'),JSON.stringify({decided:true,allow:{screen:true,control:true,web:false,mic:false,files:false}}));
+const env={...process.env,EYA_LAB_EXE:exe,EYA_ACCESS:'limited',EYA_NO_MIC:'1',EYA_NO_BROWSER_LAUNCH:'1',EYA_OLLAMA_URL:'http://127.0.0.1:11434',EYA_OLLAMA_MODEL:'llama3.2:1b',EYA_BRIDGE_PORT:'47969',EYA_GEMINI_API_KEY:' ',EYA_BACKUP_AI_KEY:' '};
+const r=spawnSync(require('electron'),['tests/live/desktop-loop.cjs','--user-data-dir='+path.join(dir,'profile'),'--mute-audio'],{env,windowsHide:true,stdio:'inherit'});
+process.exitCode=r.status??1;

@@ -1,0 +1,249 @@
+/* The bar at the top of the screen. Its window is bigger than what shows (see geometry.ts); the padding leaves room for the shadows. */
+.app[data-mode='bar'] { align-items: center; justify-content: flex-start; }
+/* dragged low on the screen it opens upwards; against a side it grows away from that side (the window keeps the same edge still) */
+.app[data-mode='bar']:has(.eb-root.opens-up) { justify-content: flex-end; }
+.app[data-mode='bar']:has(.eb-root.at-left) { align-items: flex-start; }
+.app[data-mode='bar']:has(.eb-root.at-right) { align-items: flex-end; }
+
+.eb-root {
+  box-sizing: border-box;
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 18px;
+  font-size: 13px;
+  color: #1c2233;
+}
+
+.eb-bar,
+.eb-menu,
+.eb-caption,
+.eb-pill,
+.eb-heard,
+.eb-setup {
+  background: #fdfdff;
+  border: 1px solid rgba(28, 34, 51, 0.1);
+  box-shadow: 0 6px 18px rgba(12, 16, 30, 0.22);
+}
+
+/* (room for the wide box is taken first, and the bar grows inside it: no jumping) */
+.eb-root.has-room { min-width: 424px; }
+.eb-bar {
+  width: 220px;
+  min-height: 46px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 6px 6px;
+  border-radius: 23px;
+  transition: width 0.22s ease-out;
+  cursor: grab;
+}
+.eb-root.opens-up { flex-direction: column-reverse; }
+.eb-root.at-left { align-items: flex-start; }
+.eb-root.at-right { align-items: flex-end; }
+.eb-bar.is-wide { width: 400px; }
+.eb-bar > .eb-orb { width: 30px; height: 30px; margin-bottom: 1px; }
+.eb-bar > .eb-icon { width: 27px; height: 27px; margin-bottom: 2px; }
+
+.eb-orb {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 32% 28%, #9ecbff 0%, #5b7cfa 52%, #3b33b8 100%);
+}
+.eb-orb.is-listening { box-shadow: 0 0 0 4px rgba(91, 124, 250, 0.28); }
+/* (the pulse comes from the page's motion clock, not a CSS loop: see motion.ts) */
+.eb-orb.is-busy { box-shadow: 0 0 0 calc(2px + var(--tri, 1) * 3px) rgba(91, 124, 250, 0.3); }
+
+.eb-input {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 24px;
+  margin: 0 0 4px;
+  padding: 2px 2px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  overflow: hidden;
+  white-space: pre;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  color: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.eb-bar.is-settled .eb-input { white-space: pre-wrap; overflow-wrap: anywhere; overflow-y: auto; }
+.eb-input::-webkit-scrollbar { width: 6px; }
+.eb-input::-webkit-scrollbar-thumb { background: #c5c9da; border-radius: 3px; }
+.eb-input::placeholder,
+.eb-key::placeholder { color: #7a819a; }
+
+.eb-icon {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: #3a415a;
+  cursor: pointer;
+}
+.eb-icon:hover,
+.eb-icon.is-open { background: #eceef7; }
+.eb-icon.is-on,
+.eb-icon.is-send { background: #3b5bfd; color: #fff; }
+/* switched off: quiet, not alarming */
+.eb-icon.is-mic:not(.is-on),
+.eb-icon.is-voice.is-muted { color: #9097ad; }
+
+.eb-root button:focus-visible,
+.eb-root input[type='password']:focus-visible,
+.eb-root select:focus-visible,
+.eb-switch input:focus-visible + i { outline: 2px solid #3b5bfd; outline-offset: 2px; }
+
+/* while she works: the orb with what she is doing under it */
+.eb-working { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 4px; }
+.eb-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 400px;
+  padding: 4px 5px 4px 10px;
+  border-radius: 999px;
+}
+.eb-pill span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* she is watching the screen for this task */
+.eb-eye { flex: 0 0 auto; display: grid; place-items: center; color: #5b6472; }
+/* the person's turn: she waits and watches */
+.eb-pill.is-yours { max-width: 460px; background: #fff7e0; border-color: rgba(176, 122, 0, 0.45); }
+.eb-pill.is-yours .eb-eye { color: #8a5d00; }
+.eb-pill.is-yours .eb-doing { white-space: normal; }
+.eb-stop {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: #151a2a;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.eb-stop i { width: 8px; height: 8px; border-radius: 1px; background: #fff; }
+
+.eb-heard { max-width: 440px; padding: 5px 12px; border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* what she answered in a few words, or asks: the same small white popup, with as many lines as it needs */
+.eb-root .eb-heard.is-said { position: relative; box-sizing: border-box; white-space: normal; text-align: center; border-radius: 16px; }
+.eb-heard.is-said p { margin: 0; overflow-wrap: anywhere; }
+.eb-root .eb-heard.is-asking { padding: 8px 34px 10px; border-radius: 14px; }
+.eb-root .eb-heard .eb-close { color: #5b6472; }
+.eb-root .eb-heard .eb-close:hover { background: #eef0f6; }
+.eb-root .eb-heard .eb-actions { justify-content: center; }
+
+/* something to read (when the floating box is switched off): the same black card, white Tahoma, with its own close */
+.eb-root .eb-caption { position: relative; width: 400px; box-sizing: border-box; padding: 11px 40px 11px 14px; border-radius: 14px; background: #000; border-color: rgba(255, 255, 255, 0.18); color: #fff; font: 14px/1.5 Tahoma, 'Segoe UI', sans-serif; }
+.eb-caption p { margin: 0; max-height: 300px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.eb-close { position: absolute; top: 5px; right: 6px; width: 26px; height: 24px; border: 0; border-radius: 8px; background: transparent; color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+.eb-close:hover { background: #2b2b2b; }
+.eb-actions { justify-content: flex-start; flex-wrap: wrap; margin-top: 8px; }
+.eb-caption .eb-small { background: #000; border-color: rgba(255, 255, 255, 0.35); color: #fff; }
+.eb-caption .eb-small.is-primary { background: #3b5bfd; border-color: #3b5bfd; }
+.eb-heard.is-warning { white-space: normal; background: #fff7e0; border-color: rgba(176, 122, 0, 0.45); border-radius: 14px; }
+
+.eb-setup { border-radius: 999px; padding: 6px 14px; font: inherit; color: #3b5bfd; cursor: pointer; }
+
+.eb-menu {
+  width: 380px;
+  flex: 0 0 auto;
+  max-height: min(520px, var(--eb-room, 520px));
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 12px 14px 10px;
+  border-radius: 18px;
+  animation: eb-drop 0.16s ease-out;
+}
+/* it slides out from the bar and back (once each: nothing here loops) */
+.eb-menu.is-leaving { animation: eb-away 0.12s ease-in forwards; pointer-events: none; }
+.eb-root.opens-up .eb-menu { --eb-slide: 8px; }
+@keyframes eb-drop { from { opacity: 0; transform: translateY(var(--eb-slide, -8px)); } }
+@keyframes eb-away { to { opacity: 0; transform: translateY(var(--eb-slide, -8px)); } }
+.eb-section { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.eb-section h3 { margin: 0; font-size: 12px; font-weight: 600; color: #6a718b; }
+.eb-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.eb-foot small { color: #7a819a; }
+.eb-ok { color: #16784a; }
+.eb-note { margin: 0; color: #4b526b; line-height: 1.4; }
+
+.eb-primary,
+.eb-small {
+  border: 1px solid rgba(28, 34, 51, 0.14);
+  border-radius: 10px;
+  font: inherit;
+  cursor: pointer;
+  background: #f2f3fa;
+  color: #1c2233;
+}
+.eb-primary { padding: 9px 12px; background: #151a2a; border-color: #151a2a; color: #fff; font-weight: 600; }
+.eb-small { padding: 5px 12px; }
+.eb-small.is-primary { background: #3b5bfd; border-color: #3b5bfd; color: #fff; }
+.eb-primary:disabled,
+.eb-small:disabled { opacity: 0.5; cursor: default; }
+.eb-link { border: 0; background: none; padding: 2px 4px; font: inherit; color: #3b5bfd; cursor: pointer; }
+
+.eb-key,
+.eb-select {
+  border: 1px solid rgba(28, 34, 51, 0.16);
+  border-radius: 10px;
+  padding: 6px 9px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+}
+.eb-key { flex: 1; min-width: 0; user-select: text; -webkit-user-select: text; }
+
+.eb-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+.eb-range { display: flex; align-items: center; gap: 12px; }
+.eb-more { flex: 0 0 auto; width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #eceef7; color: #3a415a; cursor: pointer; }
+.eb-more.is-mic.is-on { color: #3b5bfd; }
+.eb-more.is-mic:not(.is-on),
+.eb-more.is-voice.is-muted { color: #9097ad; }
+.eb-range input { flex: 1; accent-color: #3b5bfd; }
+.eb-switch span { display: flex; flex-direction: column; gap: 1px; }
+.eb-switch small { color: #6a718b; line-height: 1.35; }
+.eb-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.eb-switch i { flex: 0 0 auto; position: relative; width: 34px; height: 20px; border-radius: 999px; background: #c5c9da; }
+.eb-switch i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.12s; }
+.eb-switch input:checked + i { background: #3b5bfd; }
+.eb-switch input:checked + i::after { transform: translateX(14px); }
+
+/* what is waiting its turn */
+.eb-next {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 400px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 4px 14px rgba(20, 24, 40, 0.18);
+  font-size: 12px;
+  color: #4a4f63;
+}
+.eb-next span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
